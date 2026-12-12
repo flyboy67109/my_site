@@ -1,6 +1,11 @@
 {
   "name": "my_project",
   "version": "1.0.0",
+  "scripts": {
+    "dev": "NODE_OPTIONS=--openssl-legacy-provider encore dev",
+    "watch": "NODE_OPTIONS=--openssl-legacy-provider encore dev --watch",
+    "build": "NODE_OPTIONS=--openssl-legacy-provider encore production --progress"
+  },
   "dependencies": {
     "pikaday": "^1.8.0",
     "yuicompressor": "^2.4.8"

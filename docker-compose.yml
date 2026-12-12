@@ -9,14 +9,20 @@ services:
     ports:
       - "8080:80"
       - "8443:443"
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      XDEBUG_MODE: "debug"
+      PHP_IDE_CONFIG: "serverName=mysite.localhost"
     volumes:
       - .:/var/www/vhosts/mysite.localhost/htdocs
       - ./docker/mysite.localhost.conf:/etc/httpd/conf.d/00-mysite.conf:ro
+      - ./docker/xdebug-local.ini:/etc/php.d/99-xdebug-local.ini:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"   # lets Xdebug reach your IDE
     depends_on:
       db:
         condition: service_healthy
+
   db:
     image: mysql:8.0
     container_name: personal-site-db
