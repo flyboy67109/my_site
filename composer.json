@@ -27,7 +27,6 @@
         "symfony/validator": "4.3.*",
         "symfony/web-link": "4.3.*",
         "symfony/webpack-encore-bundle": "^1.6",
-        "symfony/webpack-encore-pack": "^1.0",
         "symfony/yaml": "4.3.*"
     },
     "require-dev": {
@@ -42,7 +41,11 @@
         "preferred-install": {
             "*": "dist"
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "symfony/flex": true,
+            "ocramius/package-versions": true
+        }
     },
     "autoload": {
         "psr-4": {
