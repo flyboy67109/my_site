@@ -7,8 +7,8 @@ services:
         COMPOSER_MAJOR: "2"
     container_name: personal-site
     ports:
-      - "8080:80"
-      - "8443:443"
+      - "80:80"
+      - "443:443"
     environment:
       COMPOSER_ALLOW_SUPERUSER: "1"
       XDEBUG_MODE: "debug"
