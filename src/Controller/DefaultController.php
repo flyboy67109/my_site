@@ -17,6 +17,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use App\Service\GalleryService;
 
 class DefaultController extends AbstractController
@@ -24,7 +26,7 @@ class DefaultController extends AbstractController
     /**
      * @Route("/", name="homepage")
      */
-    public function indexAction(Request $request, \Swift_Mailer $mailer)
+    public function indexAction(Request $request, MailerInterface $mailer)
     {
         // maintenance flag. set to true to display maintenance page
         $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
@@ -64,6 +66,7 @@ class DefaultController extends AbstractController
             $options = [
                 'http' => array (
                     'method' => 'POST',
+                    'header' => 'Content-type: application/x-www-form-urlencoded',
                     'content' => http_build_query($data)
                 )
             ];
@@ -75,33 +78,22 @@ class DefaultController extends AbstractController
             $response = json_decode($verify);
 
             if($response->success === true){
-                $message = (new \Swift_Message("Contact Email"))
-                    ->setFrom($email_data['email'])
-                    ->setTo('lyle.crane@lylecrane.com')
-                    ->setBody(
+                $message = (new Email())
+                    ->subject('Contact Email')
+                    ->from($email_data['email'])
+                    ->to('lyle.crane@lylecrane.com')
+                    ->html(
                         $this->renderView(
                             'default/email.html.twig',
-                            array(
+                            [
                                 'name' => $email_data['name'],
                                 'email' => $email_data['email'],
                                 'message' => $email_data['message']
-                            )
-                        ),
-                        'text/html'
-                    )/*
-                 * If you also want to include a plaintext version of the message
-                ->addPart(
-                    $this->renderView(
-                        'Emails/registration.txt.twig',
-                        array('name' => $name)
-                    ),
-                    'text/plain'
-                )
-                */
-                ;
+                            ]
+                        )
+                    );
 
                 $mailer->send($message);
-
                 $this->addFlash('notice', 'Email successfully sent!');
 
             }else{
