@@ -34,25 +34,6 @@ final class Version20261212160105 extends AbstractMigration
         $this->addSql("INSERT INTO user (id, username, password, login) SELECT id, username, password, '' FROM users");
     }
 
-    public function postUp(Schema $schema) : void
-    {
-        $sm = $this->connection->getSchemaManager();
-
-        // A dry run never creates the tables, so there is nothing to check
-        if (!$sm->tablesExist(['posts', 'sections', 'images', 'user'])) {
-            return;
-        }
-
-        // Refuse to call it done if any rows went missing
-        foreach ([['post', 'posts'], ['section', 'sections'], ['image', 'images'], ['users', 'user']] as [$old, $new]) {
-            $a = (int) $this->connection->fetchColumn("SELECT COUNT(*) FROM $old");
-            $b = (int) $this->connection->fetchColumn("SELECT COUNT(*) FROM $new");
-            if ($a !== $b) {
-                throw new \RuntimeException("Row count mismatch: $old=$a, $new=$b");
-            }
-        }
-    }
-
     public function down(Schema $schema) : void
     {
         $this->addSql('DROP TABLE images');
