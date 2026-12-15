@@ -14,10 +14,10 @@
 <div>
     <div class="w3-container">
         {#{% include 'header.html.twig' %}#}
-        {#{{ render(controller('App\\Controller\\GalleryController:lastpostAction',{'filter':filter})) }}#}
+        {#{{ render(controller('App\\Controller\\GalleryController::lastpostAction',{'filter':filter})) }}#}
         {% include 'gallery/lastpost.html.twig' %}
         <div id="gallery">
-            {{ render(controller('App\\Controller\\GalleryController:galleryAction',{'filter':filter,'page':page})) }}
+            {{ render(controller('App\\Controller\\GalleryController::galleryAction',{'filter':filter,'page':page})) }}
         </div>
     </div>
     <!-- Images of Me -->

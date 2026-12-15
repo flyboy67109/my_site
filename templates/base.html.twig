@@ -60,7 +60,7 @@
             {% if app.request.attributes.get('_route') == 'app_default_admin' %}
                 {# do nothing and hide the footer #}
             {% else %}
-            {{ render(controller('App\\Controller\\GalleryController:footerAction')) }}
+            {{ render(controller('App\\Controller\\GalleryController::footerAction')) }}
             {% endif %}
             <!-- End page content -->
         </div>
