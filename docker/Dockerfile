@@ -1,7 +1,7 @@
 # Use Rocky Linux 8 + Apache 2.4 + PHP 7.4 as the base image
 FROM rockylinux:8
 
-ARG PHP_VERSION=7.4
+ARG PHP_VERSION=8.1
 ARG COMPOSER_MAJOR=2
 
 # Set environment variable to avoid interactive prompts
