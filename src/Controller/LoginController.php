@@ -11,9 +11,17 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Doctrine\Persistence\ManagerRegistry;
 
 class LoginController extends AbstractController
 {
+    private $doctrine;
+    
+    public function __construct(ManagerRegistry $doctrine)
+    {
+        $this->doctrine = $doctrine;
+    }
+
     /**
      * @Route("/login", name="login")
      */
@@ -49,7 +57,7 @@ class LoginController extends AbstractController
             $data = $request->get('form');
 
             // fetch username from users table
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->doctrine->getManager();
             $user = $em->getRepository(User::class)->findOneBy(['username'=>$data['username']]);
             if (!empty($user)){
                 // check password
@@ -100,7 +108,7 @@ class LoginController extends AbstractController
         }
 
         // list of users on the system
-        $user_list = $this->getDoctrine()->getRepository(User::class)->findAll();
+        $user_list = $this->doctrine->getRepository(User::class)->findAll();
 
         $login = [];
 
@@ -117,7 +125,7 @@ class LoginController extends AbstractController
             $data = $request->get('form');
 
             // user interface manager
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->doctrine->getManager();
             $user = new User();
             //encrypt password
             $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);

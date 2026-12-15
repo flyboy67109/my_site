@@ -10,9 +10,17 @@ use App\Entity\Posts;
 use App\Entity\Config;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Doctrine\Persistence\ManagerRegistry;
 
 class GalleryController extends AbstractController
 {
+    private $doctrine;
+    
+    public function __construct(ManagerRegistry $doctrine)
+    {
+        $this->doctrine = $doctrine;
+    }
+
     /**
      * @param null $filter
      * @param int $page
@@ -22,7 +30,7 @@ class GalleryController extends AbstractController
     public function galleryAction($filter=null,$page=1)
     {
         //get the most current six images from the images directory
-        $repository = $this->getDoctrine()->getRepository(Images::class);
+        $repository = $this->doctrine->getRepository(Images::class);
 
         switch ($filter){
             case "airplane":
@@ -110,7 +118,7 @@ class GalleryController extends AbstractController
     public function footerAction()
     {
         //get the most recent two posts
-        $repository = $this->getDoctrine()->getRepository(Posts::class);
+        $repository = $this->doctrine->getRepository(Posts::class);
 
         $query = $repository->createQueryBuilder('p')
             ->orderBy('p.postDate','DESC')
@@ -171,7 +179,7 @@ class GalleryController extends AbstractController
         $first = !is_null($request->query->get('first'))?$request->query->get('first'):$first;
         $section = $request->query->get('section');
 
-        $em = $this->getDoctrine()->getRepository(Posts::class );
+        $em = $this->doctrine->getRepository(Posts::class );
 
         // get the filter array from the filter var
         switch ($filter){
@@ -228,7 +236,7 @@ class GalleryController extends AbstractController
             $base_date = date_format(date_create($res->getPostDate()),"Y-m-d");
 
             //get latest image when post was posted
-            $repo = $this->getDoctrine()->getRepository(Images::class);
+            $repo = $this->doctrine->getRepository(Images::class);
 
             $qry = $repo->createQueryBuilder('i')
                 ->where('i.postDate <= :postDate')
@@ -385,7 +393,7 @@ class GalleryController extends AbstractController
     private function getSections()
     {
         //get the section names
-        $sections = $this->getDoctrine()->getRepository(Sections::class)->findAll();
+        $sections = $this->doctrine->getRepository(Sections::class)->findAll();
         //put section results into an array
         $section_array = [];
         foreach ($sections AS $section){

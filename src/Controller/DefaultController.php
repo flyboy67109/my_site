@@ -20,16 +20,24 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use App\Service\GalleryService;
+use Doctrine\Persistence\ManagerRegistry;
 
 class DefaultController extends AbstractController
 {
+    private $doctrine;
+    
+    public function __construct(ManagerRegistry $doctrine)
+    {
+        $this->doctrine = $doctrine;
+    }
+
     /**
      * @Route("/", name="homepage")
      */
     public function indexAction(Request $request, MailerInterface $mailer)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
@@ -106,7 +114,7 @@ class DefaultController extends AbstractController
         }
 
         // gallery service
-        $gallery = new GalleryService($this->getDoctrine()->getManager());
+        $gallery = new GalleryService($this->doctrine->getManager());
 
         return $this->render('default/default.html.twig', [
             'filter' => null,
@@ -136,12 +144,12 @@ class DefaultController extends AbstractController
         if (is_null($postId) || !is_numeric($postId)) {
             $post = new Posts();
         } else {
-            $post = $this->getDoctrine()->getRepository(Posts::class)->find($postId);
+            $post = $this->doctrine->getRepository(Posts::class)->find($postId);
             if (is_null($post)) {
                 $post = new Posts();
             }
         }
-        $repository = $this->getDoctrine()->getRepository(Config::class);
+        $repository = $this->doctrine->getRepository(Config::class);
         $query = $repository->createQueryBuilder('p')
             ->getQuery();
         $config = $query->getOneOrNullResult();
@@ -152,7 +160,7 @@ class DefaultController extends AbstractController
             ->add('submit', SubmitType::class)
             ->getForm();
 
-        $sections = $this->getDoctrine()->getRepository(Sections::class)->findAll();
+        $sections = $this->doctrine->getRepository(Sections::class)->findAll();
         //put the result into an array
         $section_array = [];
         foreach ($sections AS $section) {
@@ -231,7 +239,7 @@ class DefaultController extends AbstractController
             $image->setPostDate(date_format($image_date, "Y-m-d h:i:s"));
 
             //add image to database
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->doctrine->getManager();
             $em->persist($image);
             $em->flush();
 
@@ -271,7 +279,7 @@ class DefaultController extends AbstractController
                         $filters = [];
                 }
 
-                $repository = $this->getDoctrine()->getRepository(Images::class);
+                $repository = $this->doctrine->getRepository(Images::class);
 
                 //build query for filter
                 $query = $repository->createQueryBuilder('p')
@@ -296,7 +304,7 @@ class DefaultController extends AbstractController
                 //airplane folder set sectionId to 0
                 //brewing folder set sectionId to 16
                 //radio folder set sectionId to 17
-                $em = $this->getDoctrine()->getManager();
+                $em = $this->doctrine->getManager();
                 foreach ($update_set AS $update) {
                     $new_image = new image();
 
@@ -325,7 +333,7 @@ class DefaultController extends AbstractController
             $post->setSlug($this->format_uri($post->getTitle()));
 
             //add post to database
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->doctrine->getManager();
             $em->persist($post);
             $em->flush();
 
@@ -356,7 +364,7 @@ class DefaultController extends AbstractController
             $post->setCarousel(json_encode($carousel));
 
             //add post to database
-            $em = $this->getDoctrine()->getManager();
+            $em = $this->doctrine->getManager();
             $em->persist($post);
             $em->flush();
 
@@ -382,13 +390,13 @@ class DefaultController extends AbstractController
     public function postAction($post = null)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findAll();
+        $config = $this->doctrine->getRepository(Config::class)->findAll();
         $maintenance = $config[0]->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
-        $em = $this->getDoctrine()->getRepository(Posts::class);
+        $em = $this->doctrine->getRepository(Posts::class);
 
         if (is_null($post)) {
             $result = [];
@@ -521,7 +529,7 @@ class DefaultController extends AbstractController
     private function getSections()
     {
         //get the section names
-        $sections = $this->getDoctrine()->getRepository(Sections::class)->findAll();
+        $sections = $this->doctrine->getRepository(Sections::class)->findAll();
         //put section results into an array
         $section_array = [];
         foreach ($sections AS $section){
