@@ -16,7 +16,7 @@ class UserFixtures extends Fixture
         $this->passwordEcooder = $passwordEcooder;
     }
 
-    public function load(ObjectManager $manager)
+    public function load(ObjectManager $manager): void
     {
         $user = new User();
         // $product = new Product();
