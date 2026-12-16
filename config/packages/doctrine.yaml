@@ -20,3 +20,5 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
+        enable_lazy_ghost_objects: true
+        report_fields_where_declared: true
