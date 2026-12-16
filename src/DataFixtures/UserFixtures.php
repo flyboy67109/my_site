@@ -5,34 +5,25 @@ namespace App\DataFixtures;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserFixtures extends Fixture
 {
-    private $passwordEcooder;
+    private $passwordHasher;
 
-    public function __construct(UserPasswordEncoderInterface $passwordEcooder)
+    public function __construct(UserPasswordHasherInterface $passwordHasher)
     {
-        $this->passwordEcooder = $passwordEcooder;
+        $this->passwordHasher = $passwordHasher;
     }
 
     public function load(ObjectManager $manager): void
     {
-        $user = new User();
-        // $product = new Product();
-        // $manager->persist($product);
-
-        $user->setPassword($this->passwordEncoder->encodePassword(
-            $user,
-            'the_new_password'
-        ));
-
         $manager->flush();
     }
 
-    public function setPassword($user,$password)
+    public function setPassword($user, $password)
     {
-        return $this->passwordEcooder->encodePassword(
+        return $this->passwordHasher->hashPassword(
             $user,
             $password
         );
@@ -40,7 +31,7 @@ class UserFixtures extends Fixture
 
     public function checkPassword($user, $password)
     {
-        return $this->passwordEcooder->isPasswordValid(
+        return $this->passwordHasher->isPasswordValid(
             $user,
             $password
         );
