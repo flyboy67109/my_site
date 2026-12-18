@@ -31,9 +31,7 @@ class DefaultController extends AbstractController
         $this->doctrine = $doctrine;
     }
 
-    /**
-     * @Route("/", name="homepage")
-     */
+    #[Route(path: '/', name: 'homepage')]
     public function indexAction(Request $request, MailerInterface $mailer)
     {
         // maintenance flag. set to true to display maintenance page
@@ -126,9 +124,7 @@ class DefaultController extends AbstractController
         ]);
     }
 
-    /**
-     * @Route("/admin/{postId}", name="admin")
-     */
+    #[Route(path: '/admin/{postId}', name: 'admin')]
     public function adminAction(Request $request, $postId = null)
     {
         // restrict access to logged in user only
@@ -384,9 +380,9 @@ class DefaultController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\RedirectResponse|Response
-     * @Route("/post/{post}", name="post")
-     * @Route("/post/{post}", name="/post")
      */
+    #[Route(path: '/post/{post}', name: 'post')]
+    #[Route(path: '/post/{post}', name: '/post')]
     public function postAction($post = null)
     {
         // maintenance flag. set to true to display maintenance page
@@ -457,26 +453,22 @@ class DefaultController extends AbstractController
     }
 
     /**
-     * @Route("blog/")
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
      *
      */
+    #[Route(path: 'blog/')]
     public function blogAction()
     {
         return $this->redirectToRoute("post", [],301);
     }
 
-    /**
-     * @Route("projects/{dir}", name="projects", requirements={"dir"=".+"})
-     */
+    #[Route(path: 'projects/{dir}', name: 'projects', requirements: ['dir' => '.+'])]
     public function projectsAction($dir = null)
     {
         return $this->redirectToRoute("homepage", [], 301);
     }
 
-    /**
-     * @Route("projects/", name="projects/")
-     */
+    #[Route(path: 'projects/', name: 'projects/')]
     public function projectAction($dir = null)
     {
         return $this->redirectToRoute("homepage", [], 301);
@@ -484,11 +476,11 @@ class DefaultController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("home")
-     * @Route("Home")
-     * @Route("site")
-     * @Route("home/tags/")
      */
+    #[Route(path: 'home')]
+    #[Route(path: 'Home')]
+    #[Route(path: 'site')]
+    #[Route(path: 'home/tags/')]
     public function homeAction()
     {
         return $this->redirectToRoute("homepage", [], 301);
@@ -496,8 +488,8 @@ class DefaultController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("contact")
      */
+    #[Route(path: 'contact')]
     public function contactAction()
     {
         return $this->redirectToRoute("homepage",['_fragment' => 'contact'],301);
@@ -506,8 +498,8 @@ class DefaultController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("home/post/{post}/")
      */
+    #[Route(path: 'home/post/{post}/')]
     public function homepostAction($post = null)
     {
         return $this->redirectToRoute("post",["post"=>$post],301);

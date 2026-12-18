@@ -20,9 +20,7 @@ class AirplaneController extends AbstractController
         $this->doctrine = $doctrine;
     }
 
-    /**
-     * @Route("/airplane", name="airplane")
-     */
+    #[Route(path: '/airplane', name: 'airplane')]
     public function index(Request $request)
     {
         // maintenance flag. set to true to display maintenance page
@@ -48,8 +46,8 @@ class AirplaneController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\Response
-     * @Route("/airplane/post/{post}", name="airplane/post")
      */
+    #[Route(path: '/airplane/post/{post}', name: 'airplane/post')]
     public function postAction($post=null)
     {
         // maintenance flag. set to true to display maintenance page
@@ -125,9 +123,9 @@ class AirplaneController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("airplane/logs/{id}", name="airplane_logs", requirements={"id"=".+"})
-     * @Route("airplane/logs/")
      */
+    #[Route(path: 'airplane/logs/{id}', name: 'airplane_logs', requirements: ['id' => '.+'])]
+    #[Route(path: 'airplane/logs/')]
     public function logsAction($id=null)
     {
         return $this->redirectToRoute("airplane/post",[],301);
@@ -135,18 +133,16 @@ class AirplaneController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("airplane/images/{image}")
-     * @Route("airplane/images/")
-     * @Route("airplane/rss")
      */
+    #[Route(path: 'airplane/images/{image}')]
+    #[Route(path: 'airplane/images/')]
+    #[Route(path: 'airplane/rss')]
     public function imagesAction($image=null)
     {
         return $this->redirectToRoute("airplane",[],301);
     }
 
-    /**
-     * @Route("airplane/")
-     */
+    #[Route(path: 'airplane/')]
     public function airplanesAction()
     {
         return $this->redirectToRoute('airplane',[],301);
@@ -154,8 +150,8 @@ class AirplaneController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("airplane/section/{id}", name="airplane_section", requirements={"id"=".+"})
      */
+    #[Route(path: 'airplane/section/{id}', name: 'airplane_section', requirements: ['id' => '.+'])]
     public function sectionAction($id=null)
     {
         return $this->redirectToRoute("airplane/post",[],301);

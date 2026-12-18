@@ -20,9 +20,7 @@ class BrewingController extends AbstractController
         $this->doctrine = $doctrine;
     }
 
-    /**
-     * @Route("/brewing", name="brewing")
-     */
+    #[Route(path: '/brewing', name: 'brewing')]
     public function index()
     {
         // maintenance flag. set to true to display maintenance page
@@ -48,8 +46,8 @@ class BrewingController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\Response
-     * @Route("/brewing/post/{post}", name="brewing/post")
      */
+    #[Route(path: '/brewing/post/{post}', name: 'brewing/post')]
     public function postAction($post=null)
     {
         // maintenance flag. set to true to display maintenance page

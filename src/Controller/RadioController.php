@@ -20,9 +20,7 @@ class RadioController extends AbstractController
         $this->doctrine = $doctrine;
     }
 
-    /**
-     * @Route("/radio", name="radio")
-     */
+    #[Route(path: '/radio', name: 'radio')]
     public function index(Request $request)
     {
         // maintenance flag. set to true to display maintenance page
@@ -48,8 +46,8 @@ class RadioController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\Response
-     * @Route("/radio/post/{post}", name="radio/post")
      */
+    #[Route(path: '/radio/post/{post}', name: 'radio/post')]
     public function postAction($post=null)
     {
         // maintenance flag. set to true to display maintenance page

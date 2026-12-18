@@ -25,8 +25,8 @@ class GalleryController extends AbstractController
      * @param null $filter
      * @param int $page
      * @return Response
-     * @Route("/gallery/{page}/{filter}", name="gallery_gallery", defaults={"page"=1,"filter"=null})
      */
+    #[Route(path: '/gallery/{page}/{filter}', name: 'gallery_gallery', defaults: ['page' => 1, 'filter' => null])]
     public function galleryAction($filter=null,$page=1)
     {
         //get the most current six images from the images directory
@@ -171,8 +171,8 @@ class GalleryController extends AbstractController
      * @param null $filter
      * @param int $first
      * @return Response
-     * @Route("/postlist/{filter}", name="postlist")
      */
+    #[Route(path: '/postlist/{filter}', name: 'postlist')]
     public function postlistAction(Request $request, $filter = null,$first = 1)
     {
         $filter = !is_null($request->query->get('filter'))?$request->query->get('filter'):$filter;
@@ -303,8 +303,8 @@ class GalleryController extends AbstractController
     /**
      * @param int $page
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("gallery/{page}/")
      */
+    #[Route(path: 'gallery/{page}/')]
     public function galleriesAction($page = 1)
     {
         return $this->redirectToRoute('gallery_gallery',['page'=>$page], 301);

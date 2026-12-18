@@ -6,6 +6,6 @@ use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withPaths([
-        __DIR__ . '/src/Entity',
+        __DIR__ . '/src/Controller',
     ])
     ->withAttributesSets(symfony: true, doctrine: true);

@@ -22,9 +22,7 @@ class LoginController extends AbstractController
         $this->doctrine = $doctrine;
     }
 
-    /**
-     * @Route("/login", name="login")
-     */
+    #[Route(path: '/login', name: 'login')]
     public function index(AuthenticationUtils $authenticationUtils, Request $request)
     {
         // get the login error if there is one
@@ -94,9 +92,9 @@ class LoginController extends AbstractController
     }
 
     /**
-     * @Route("addUser", name="addUser")
      * @return Response
      */
+    #[Route(path: 'addUser', name: 'addUser')]
     public function addUser(Request $request)
     {
         // restrict access to logged in user only
