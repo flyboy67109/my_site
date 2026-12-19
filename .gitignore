@@ -37,3 +37,8 @@ yarn-error.log
 
 *.sql
 /composer.phar
+
+/.idea/
+*.sql
+/composer.phar
+.env.local
