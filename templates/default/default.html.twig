@@ -10,11 +10,11 @@
     <div class="w3-container" style="background-image: linear-gradient(45deg, lightgrey, transparent,lightgrey)">
         {% include "default/carousel.html.twig"%}
     </div>
-{#{{ render(controller('App\\Controller\\GalleryController:lastpostAction',{'filter':filter})) }}#}
+{#{{ render(controller('App\\Controller\\GalleryController::lastpostAction',{'filter':filter})) }}#}
     {% include 'gallery/lastpost.html.twig' %}
     {% include 'header.html.twig' %}
     <div id="gallery">
-{{ render(controller('App\\Controller\\GalleryController:galleryAction',{'filter':filter,'page':page})) }}
+{{ render(controller('App\\Controller\\GalleryController::galleryAction',{'filter':filter,'page':page})) }}
     </div>
     <!-- Images of Me -->
     <div class="w3-row-padding w3-padding-16" id="about">

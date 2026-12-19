@@ -9,24 +9,29 @@ use App\Entity\Posts;
 use App\Entity\Sections;
 use App\Entity\Config;
 use App\Service\GalleryService;
-//use App\Entity\Images;
+use Doctrine\Persistence\ManagerRegistry;
 
 class AirplaneController extends AbstractController
 {
-    /**
-     * @Route("/airplane", name="airplane")
-     */
+    private $doctrine;
+    
+    public function __construct(ManagerRegistry $doctrine)
+    {
+        $this->doctrine = $doctrine;
+    }
+
+    #[Route(path: '/airplane', name: 'airplane')]
     public function index(Request $request)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
         // gallery service
-        $gallery = new GalleryService($this->getDoctrine()->getManager());
+        $gallery = new GalleryService($this->doctrine->getManager());
 
         // replace this example code with whatever you need
         return $this->render('airplane/index.html.twig', [
@@ -41,18 +46,18 @@ class AirplaneController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\Response
-     * @Route("/airplane/post/{post}", name="airplane/post")
      */
+    #[Route(path: '/airplane/post/{post}', name: 'airplane/post')]
     public function postAction($post=null)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
-        $em = $this->getDoctrine()->getRepository(Posts::class );
+        $em = $this->doctrine->getRepository(Posts::class );
         $sections = $this->getSections();
 
         if (is_null($post)){
@@ -118,9 +123,9 @@ class AirplaneController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("airplane/logs/{id}", name="airplane_logs", requirements={"id"=".+"})
-     * @Route("airplane/logs/")
      */
+    #[Route(path: 'airplane/logs/{id}', name: 'airplane_logs', requirements: ['id' => '.+'])]
+    #[Route(path: 'airplane/logs/')]
     public function logsAction($id=null)
     {
         return $this->redirectToRoute("airplane/post",[],301);
@@ -128,18 +133,16 @@ class AirplaneController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("airplane/images/{image}")
-     * @Route("airplane/images/")
-     * @Route("airplane/rss")
      */
+    #[Route(path: 'airplane/images/{image}')]
+    #[Route(path: 'airplane/images/')]
+    #[Route(path: 'airplane/rss')]
     public function imagesAction($image=null)
     {
         return $this->redirectToRoute("airplane",[],301);
     }
 
-    /**
-     * @Route("airplane/")
-     */
+    #[Route(path: 'airplane/')]
     public function airplanesAction()
     {
         return $this->redirectToRoute('airplane',[],301);
@@ -147,8 +150,8 @@ class AirplaneController extends AbstractController
 
     /**
      * @return \Symfony\Component\HttpFoundation\RedirectResponse
-     * @Route("airplane/section/{id}", name="airplane_section", requirements={"id"=".+"})
      */
+    #[Route(path: 'airplane/section/{id}', name: 'airplane_section', requirements: ['id' => '.+'])]
     public function sectionAction($id=null)
     {
         return $this->redirectToRoute("airplane/post",[],301);
@@ -157,7 +160,7 @@ class AirplaneController extends AbstractController
     private function getSections()
     {
         //get the section names
-        $sections = $this->getDoctrine()->getRepository(Sections::class)->findAll();
+        $sections = $this->doctrine->getRepository(Sections::class)->findAll();
         //put section results into an array
         $section_array = [0=>"All"];
         foreach ($sections AS $section){

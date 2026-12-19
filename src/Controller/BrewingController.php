@@ -9,24 +9,29 @@ use App\Entity\Posts;
 use App\Entity\Sections;
 use App\Entity\Config;
 use App\Service\GalleryService;
-//use App\Entity\Images;
+use Doctrine\Persistence\ManagerRegistry;
 
 class BrewingController extends AbstractController
 {
-    /**
-     * @Route("/brewing", name="brewing")
-     */
+    private $doctrine;
+    
+    public function __construct(ManagerRegistry $doctrine)
+    {
+        $this->doctrine = $doctrine;
+    }
+
+    #[Route(path: '/brewing', name: 'brewing')]
     public function index()
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
         // gallery service
-        $gallery = new GalleryService($this->getDoctrine()->getManager());
+        $gallery = new GalleryService($this->doctrine->getManager());
 
         // replace this example code with whatever you need
         return $this->render('brewing/index.html.twig', [
@@ -41,18 +46,18 @@ class BrewingController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\Response
-     * @Route("/brewing/post/{post}", name="brewing/post")
      */
+    #[Route(path: '/brewing/post/{post}', name: 'brewing/post')]
     public function postAction($post=null)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
-        $em = $this->getDoctrine()->getRepository(Posts::class );
+        $em = $this->doctrine->getRepository(Posts::class );
 
         if (is_null($post)){
             $result = [];
@@ -120,7 +125,7 @@ class BrewingController extends AbstractController
     private function getSections()
     {
         //get the section names
-        $sections = $this->getDoctrine()->getRepository(Sections::class)->findAll();
+        $sections = $this->doctrine->getRepository(Sections::class)->findAll();
         //put section results into an array
         $section_array = [];
         foreach ($sections AS $section){

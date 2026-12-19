@@ -1,0 +1,45 @@
+services:
+  web:
+    build:
+      context: ./docker
+      args:
+        PHP_VERSION: "8.5"
+        COMPOSER_MAJOR: "2"
+    container_name: personal-site
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      COMPOSER_ALLOW_SUPERUSER: "1"
+      XDEBUG_MODE: "debug"
+      PHP_IDE_CONFIG: "serverName=mysite.localhost"
+    volumes:
+      - .:/var/www/vhosts/mysite.localhost/htdocs
+      - ./docker/mysite.localhost.conf:/etc/httpd/conf.d/00-mysite.conf:ro
+      - ./docker/xdebug-local.ini:/etc/php.d/99-xdebug-local.ini:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets Xdebug reach your IDE
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: personal-site-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: lylecran_lyle
+      MYSQL_USER: mysite
+      MYSQL_PASSWORD: mysite
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-proot" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:

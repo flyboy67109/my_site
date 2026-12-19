@@ -9,24 +9,29 @@ use App\Entity\Posts;
 use App\Entity\Sections;
 use App\Entity\Config;
 use App\Service\GalleryService;
-//use App\Entity\Images;
+use Doctrine\Persistence\ManagerRegistry;
 
 class RadioController extends AbstractController
 {
-    /**
-     * @Route("/radio", name="radio")
-     */
+    private $doctrine;
+
+    public function __construct(ManagerRegistry $doctrine)
+    {
+        $this->doctrine = $doctrine;
+    }
+
+    #[Route(path: '/radio', name: 'radio')]
     public function index(Request $request)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
         // gallery service
-        $gallery = new GalleryService($this->getDoctrine()->getManager());
+        $gallery = new GalleryService($this->doctrine->getManager());
 
         // replace this example code with whatever you need
         return $this->render('radio/index.html.twig', [
@@ -41,18 +46,18 @@ class RadioController extends AbstractController
     /**
      * @param null $post
      * @return \Symfony\Component\HttpFoundation\Response
-     * @Route("/radio/post/{post}", name="radio/post")
      */
+    #[Route(path: '/radio/post/{post}', name: 'radio/post')]
     public function postAction($post=null)
     {
         // maintenance flag. set to true to display maintenance page
-        $config = $this->getDoctrine()->getRepository(Config::class)->findOneBy(array());
+        $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
         $maintenance = $config->getMaintenance();
         if ($maintenance) {
             return self::render('default/index.html.twig', ['route' => 'homepage']);
         }
 
-        $em = $this->getDoctrine()->getRepository(Posts::class );
+        $em = $this->doctrine->getRepository(Posts::class );
 
         if (is_null($post)){
             $result = [];
@@ -135,7 +140,7 @@ class RadioController extends AbstractController
     private function getSections()
     {
         //get the section names
-        $sections = $this->getDoctrine()->getRepository(Sections::class)->findAll();
+        $sections = $this->doctrine->getRepository(Sections::class)->findAll();
         //put section results into an array
         $section_array = [];
         foreach ($sections AS $section){

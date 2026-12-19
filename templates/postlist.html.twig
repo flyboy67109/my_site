@@ -16,7 +16,7 @@
     {#<div class="w3-container">#}
         {#{% include 'header.html.twig' %}#}
     {#</div>#}
-    {{ render(controller('App\\Controller\\GalleryController:lastpostAction',{'filter':filter})) }}
+    {{ render(controller('App\\Controller\\GalleryController::lastpostAction',{'filter':filter})) }}
     {% if sections is defined %}
     <div class="w3-container w3-section w3-padding-16" id="sections">
         <span class="w3-margin-right">Sections:</span>
@@ -30,7 +30,7 @@
     {% if section is not defined %}
         {% set section = 0 %}
     {% endif %}
-    {{ render(controller('App\\Controller\\GalleryController:postlistAction',{'filter':filter,'section':section})) }}
+    {{ render(controller('App\\Controller\\GalleryController::postlistAction',{'filter':filter,'section':section})) }}
         </ul>
     </div>
     <div class="w3-center" style="display:none;" id="loading">
