@@ -114,7 +114,7 @@
                 {{ form_widget(email_form.message,{'attr':{'class':'form-control','style':'height:100px;'}}) }}
             </div>
         <div class="form-group">
-            <div class="g-recaptcha" data-sitekey="6Lf16lkUAAAAAMpshqQ4-gXeWE-cSZrXhv2zYjmI"></div>
+            <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
         </div>
         {{ form_widget(email_form.submit,{'attr':{'class':'fa fa-paper-plane w3-margin-right w3-button w3-black w3-margin-bottom'}}) }}
             {#<button type="submit" class="w3-button w3-black w3-margin-bottom"><i#}

@@ -56,7 +56,7 @@ class DefaultController extends AbstractController
 
         if ($email_form->isSubmitted() && $email_form->isValid()) {
 
-            $secret = "6Lf16lkUAAAAALJ19UQFM-ygeNZwInfIw0xBETbL";
+            $secret = $_SERVER['RECAPTCHA_KEY'] ?? '';
 
             $email_data = $email_form->getData();
 
