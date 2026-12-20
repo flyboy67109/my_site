@@ -112,7 +112,7 @@
 {% endblock %}
 
 {% block stylesheets %}
-    <link rel="stylesheet" type="text/css" href="/build/app.css">
+    {{ encore_entry_link_tags('app') }}
 <style type="text/css">
     #allposts{
         display: none;
