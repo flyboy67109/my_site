@@ -3,4 +3,4 @@ twig:
     debug: '%kernel.debug%'
     strict_variables: '%kernel.debug%'
     globals:
-        recaptcha_site_key: '%env(RECAPTCHA_KEY)%'
+        recaptcha_site_key: '%env(RECAPTCHA_SITE)%'
