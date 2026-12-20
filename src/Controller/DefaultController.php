@@ -29,14 +29,13 @@ class DefaultController extends AbstractController
 
     private $logger;
     
-    public function __construct(ManagerRegistry $doctrine, LoggerInterface $logger)
+    public function __construct(ManagerRegistry $doctrine)
     {
         $this->doctrine = $doctrine;
-        $this->logger = $logger;
     }
 
     #[Route(path: '/', name: 'homepage')]
-    public function indexAction(Request $request, MailerInterface $mailer)
+    public function indexAction(Request $request, MailerInterface $mailer, LoggerInterface $logger): Response
     {
         // maintenance flag. set to true to display maintenance page
         $config = $this->doctrine->getRepository(Config::class)->findOneBy(array());
@@ -107,7 +106,7 @@ class DefaultController extends AbstractController
                 $this->addFlash('notice', 'Email successfully sent!');
 
             }else{
-                $this->logger->error('reCAPTCHA verification failed', [
+                $logger->error('reCAPTCHA verification failed', [
                     'error_codes' => $response->{'error-codes'} ?? ['no_response_from_google'],
                     'hostname' => $response->hostname ?? null,
                     'token_present' => $recaptcha !== '',
