@@ -21,14 +21,18 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use App\Service\GalleryService;
 use Doctrine\Persistence\ManagerRegistry;
+use Psr\Log\LoggerInterface;
 
 class DefaultController extends AbstractController
 {
     private $doctrine;
+
+    private $logger;
     
-    public function __construct(ManagerRegistry $doctrine)
+    public function __construct(ManagerRegistry $doctrine, LoggerInterface $logger)
     {
         $this->doctrine = $doctrine;
+        $this->logger = $logger;
     }
 
     #[Route(path: '/', name: 'homepage')]
@@ -103,6 +107,13 @@ class DefaultController extends AbstractController
                 $this->addFlash('notice', 'Email successfully sent!');
 
             }else{
+                $this->logger->error('reCAPTCHA verification failed', [
+                    'error_codes' => $response->{'error-codes'} ?? ['no_response_from_google'],
+                    'hostname' => $response->hostname ?? null,
+                    'token_present' => $recaptcha !== '',
+                    'secret_configured' => $secret !== '',
+                    'ip' => $request->getClientIp(),
+                ]);
                 $this->addFlash('notice', 'reCaptcha failure');
             }
 
