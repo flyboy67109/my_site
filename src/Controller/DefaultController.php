@@ -63,12 +63,12 @@ class DefaultController extends AbstractController
 
             $email_data = $email_form->getData();
 
-            $recaptcha = $_POST['g-recaptcha-response'];
+            $recaptcha = $_POST['g-recaptcha-response'] ?? '';
 
             $url = "https://www.google.com/recaptcha/api/siteverify";
             $data = [
                 'secret' => $secret,
-                'remoteip' => $_SERVER['REMOTE_ADDR'],
+                'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
                 'response' => $recaptcha
             ];
 
@@ -84,7 +84,7 @@ class DefaultController extends AbstractController
 
             $verify = file_get_contents($url, false, $context);
 
-            $response = json_decode($verify);
+            $response = $verify !== false ? json_decode($verify) : null;
 
             if($response->success === true){
                 $message = (new Email())
