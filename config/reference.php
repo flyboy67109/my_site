@@ -1613,7 +1613,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     doctrine_migrations?: DoctrineMigrationsConfig,
  *     security?: SecurityConfig,
  *     twig?: TwigConfig,
+ *     web_profiler?: WebProfilerConfig,
  *     monolog?: MonologConfig,
+ *     debug?: DebugConfig,
  *     liip_imagine?: LiipImagineConfig,
  *     webpack_encore?: WebpackEncoreConfig,
  *     "when@dev"?: array{
@@ -1629,19 +1631,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         monolog?: MonologConfig,
  *         debug?: DebugConfig,
  *         maker?: MakerConfig,
- *         liip_imagine?: LiipImagineConfig,
- *         webpack_encore?: WebpackEncoreConfig,
- *     },
- *     "when@production"?: array{
- *         imports?: ImportsConfig,
- *         parameters?: ParametersConfig,
- *         services?: ServicesConfig,
- *         framework?: FrameworkConfig,
- *         doctrine?: DoctrineConfig,
- *         doctrine_migrations?: DoctrineMigrationsConfig,
- *         security?: SecurityConfig,
- *         twig?: TwigConfig,
- *         monolog?: MonologConfig,
  *         liip_imagine?: LiipImagineConfig,
  *         webpack_encore?: WebpackEncoreConfig,
  *     },
@@ -1743,7 +1732,6 @@ namespace Symfony\Component\Routing\Loader\Configurator;
  * }
  * @psalm-type RoutesConfig = array{
  *     "when@dev"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
- *     "when@production"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     "when@test"?: array<string, RouteConfig|ImportConfig|AliasConfig>,
  *     ...<string, RouteConfig|ImportConfig|AliasConfig>
  * }
