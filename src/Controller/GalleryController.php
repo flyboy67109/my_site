@@ -318,9 +318,7 @@ class GalleryController extends AbstractController
     private function getPhotoGrid($image_set,$section_array)
     {
         $photo_array = [
-            'fileName'=>"",
             'postDate'=>$image_set->getPostDate(),
-            'section'=>"",
             'imageDescription'=>$image_set->getImageDescription()
         ];
 

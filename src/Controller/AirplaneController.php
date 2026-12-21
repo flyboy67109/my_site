@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Posts;
@@ -14,12 +16,19 @@ use Doctrine\Persistence\ManagerRegistry;
 class AirplaneController extends AbstractController
 {
     private $doctrine;
-    
+
+    /**
+     * @param ManagerRegistry $doctrine
+     */
     public function __construct(ManagerRegistry $doctrine)
     {
         $this->doctrine = $doctrine;
     }
 
+    /**
+     * @param Request $request
+     * @return Response
+     */
     #[Route(path: '/airplane', name: 'airplane')]
     public function index(Request $request)
     {
@@ -142,6 +151,9 @@ class AirplaneController extends AbstractController
         return $this->redirectToRoute("airplane",[],301);
     }
 
+    /**
+     * @return RedirectResponse
+     */
     #[Route(path: 'airplane/')]
     public function airplanesAction()
     {
@@ -157,6 +169,9 @@ class AirplaneController extends AbstractController
         return $this->redirectToRoute("airplane/post",[],301);
     }
 
+    /**
+     * @return string[]
+     */
     private function getSections()
     {
         //get the section names
@@ -172,7 +187,12 @@ class AirplaneController extends AbstractController
         return $section_array;
     }
 
-    private function getPreviousPost($postId,$em)
+    /**
+     * @param $postId
+     * @param $em
+     * @return mixed
+     */
+    private function getPreviousPost($postId, $em)
     {
         $qb = $em->createQueryBuilder('u')
             ->where('u.id < :postId')
@@ -188,7 +208,12 @@ class AirplaneController extends AbstractController
         return $result;
     }
 
-    private function getNextPost($postId,$em)
+    /**
+     * @param $postId
+     * @param $em
+     * @return mixed
+     */
+    private function getNextPost($postId, $em)
     {
         $qb = $em->createQueryBuilder('u')
             ->where('u.id > :postId')
