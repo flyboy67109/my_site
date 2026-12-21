@@ -7,6 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -16,12 +17,20 @@ use Doctrine\Persistence\ManagerRegistry;
 class LoginController extends AbstractController
 {
     private $doctrine;
-    
+
+    /**
+     * @param ManagerRegistry $doctrine
+     */
     public function __construct(ManagerRegistry $doctrine)
     {
         $this->doctrine = $doctrine;
     }
 
+    /**
+     * @param AuthenticationUtils $authenticationUtils
+     * @param Request $request
+     * @return RedirectResponse|Response
+     */
     #[Route(path: '/login', name: 'login')]
     public function index(AuthenticationUtils $authenticationUtils, Request $request)
     {

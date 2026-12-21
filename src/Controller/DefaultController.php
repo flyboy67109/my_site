@@ -2,7 +2,10 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\NonUniqueResultException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Entity\Images;
 use App\Entity\Posts;
@@ -15,6 +18,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
@@ -28,12 +32,22 @@ class DefaultController extends AbstractController
     private $doctrine;
 
     private $logger;
-    
+
+    /**
+     * @param ManagerRegistry $doctrine
+     */
     public function __construct(ManagerRegistry $doctrine)
     {
         $this->doctrine = $doctrine;
     }
 
+    /**
+     * @param Request $request
+     * @param MailerInterface $mailer
+     * @param LoggerInterface $logger
+     * @return Response
+     * @throws TransportExceptionInterface
+     */
     #[Route(path: '/', name: 'homepage')]
     public function indexAction(Request $request, MailerInterface $mailer, LoggerInterface $logger): Response
     {
@@ -63,12 +77,12 @@ class DefaultController extends AbstractController
 
             $email_data = $email_form->getData();
 
-            $recaptcha = $_POST['g-recaptcha-response'];
+            $recaptcha = $_POST['g-recaptcha-response'] ?? '';
 
             $url = "https://www.google.com/recaptcha/api/siteverify";
             $data = [
                 'secret' => $secret,
-                'remoteip' => $_SERVER['REMOTE_ADDR'],
+                'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
                 'response' => $recaptcha
             ];
 
@@ -84,7 +98,7 @@ class DefaultController extends AbstractController
 
             $verify = file_get_contents($url, false, $context);
 
-            $response = json_decode($verify);
+            $response = $verify !== false ? json_decode($verify) : null;
 
             if($response->success === true){
                 $message = (new Email())
@@ -115,11 +129,7 @@ class DefaultController extends AbstractController
                 ]);
                 $this->addFlash('notice', 'reCaptcha failure');
             }
-
-
-
-
-        }
+                    }
 
         // gallery service
         $gallery = new GalleryService($this->doctrine->getManager());
@@ -134,8 +144,14 @@ class DefaultController extends AbstractController
         ]);
     }
 
+    /**
+     * @param Request $request
+     * @param $postId
+     * @return RedirectResponse|Response
+     * @throws NonUniqueResultException
+     */
     #[Route(path: '/admin/{postId}', name: 'admin')]
-    public function adminAction(Request $request, $postId = null)
+    public function adminAction(Request $request, FormFactoryInterface $formFactory, $postId = null)
     {
         // restrict access to logged in user only
         $session = $request->getSession();
@@ -160,7 +176,7 @@ class DefaultController extends AbstractController
             ->getQuery();
         $config = $query->getOneOrNullResult();
 
-        $config_form = $this->get('form.factory')->createNamedBuilder('config_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $config)
+        $config_form = $formFactory->createNamedBuilder('config_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $config)
             ->add('maintenance', ChoiceType::class, ['label' => 'Down for maintenance', 'required' => false, 'choices' => ['Yes' => 1, 'No' => 0]])
             ->add('carousel', HiddenType::class)
             ->add('submit', SubmitType::class)
@@ -173,7 +189,7 @@ class DefaultController extends AbstractController
             $section_array[$section->getTitle()] = $section->getId();
         }
 
-        $image_form = $this->get('form.factory')->createNamedBuilder('image_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $image)
+        $image_form = $formFactory->createNamedBuilder('image_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $image)
             ->add('postDate', TextType::class, array('label' => 'Image Date'))
             ->add('fileName', FileType::class)
             ->add('imageDescription', TextareaType::class)
@@ -183,11 +199,11 @@ class DefaultController extends AbstractController
             ->add('submit', SubmitType::class)
             ->getForm();
 
-        $update_form = $this->get('form.factory')->createNamedBuilder('update_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $update)
+        $update_form = $formFactory->createNamedBuilder('update_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $update)
             ->add('submit', SubmitType::class)
             ->getForm();
 
-        $post_form = $this->get('form.factory')->createNamedBuilder('post_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $post)
+        $post_form = $formFactory->createNamedBuilder('post_form', 'Symfony\Component\Form\Extension\Core\Type\FormType', $post)
             ->add('postDate', TextType::class, array('label' => 'Log Date'))
             ->add("log", TextareaType::class)
             ->add("title", TextType::class)
@@ -232,10 +248,7 @@ class DefaultController extends AbstractController
                 $files->move(realpath($this->getParameter('kernel.project_dir')) . DIRECTORY_SEPARATOR . "public_html/images/" . $dir, $fileName);
                 copy($firstDestination, $secondDestination);
             } else {
-//                $firstDestination = realpath($this->getParameter('kernel.project_dir')).DIRECTORY_SEPARATOR."web/images/".$dir.DIRECTORY_SEPARATOR.$fileName;
-//                $secondDestination = realpath($this->getParameter('kernel.project_dir')).DIRECTORY_SEPARATOR."web2/images/".$dir.DIRECTORY_SEPARATOR.$fileName;
                 $files->move(realpath($this->getParameter('kernel.project_dir')) . DIRECTORY_SEPARATOR . "public/images/" . $dir, $fileName);
-//                copy($firstDestination, $secondDestination);
             }
 
 
@@ -312,7 +325,7 @@ class DefaultController extends AbstractController
                 //radio folder set sectionId to 17
                 $em = $this->doctrine->getManager();
                 foreach ($update_set AS $update) {
-                    $new_image = new image();
+                    $new_image = new Images();
 
                     $new_image->setFileName($update);
                     $new_image->setPostDate(date("Y-m-d h:i:s"));
@@ -515,7 +528,12 @@ class DefaultController extends AbstractController
         return $this->redirectToRoute("post",["post"=>$post],301);
     }
 
-    private function format_uri( $string, $separator = '-' )
+    /**
+     * @param $string
+     * @param $separator
+     * @return array|string|null
+     */
+    private function format_uri($string, $separator = '-' ): array|string|null
     {
         $accents_regex = '~&([a-z]{1,2})(?:acute|cedil|circ|grave|lig|orn|ring|slash|th|tilde|uml);~i';
         $special_cases = array( '&' => 'and', "'" => '');
@@ -528,7 +546,10 @@ class DefaultController extends AbstractController
         return $string;
     }
 
-    private function getSections()
+    /**
+     * @return array
+     */
+    private function getSections(): array
     {
         //get the section names
         $sections = $this->doctrine->getRepository(Sections::class)->findAll();
@@ -539,5 +560,37 @@ class DefaultController extends AbstractController
         }
 
         return $section_array;
+    }
+
+    private function getPreviousPost($postId,$em)
+    {
+        $qb = $em->createQueryBuilder('u')
+            ->where('u.id < :postId')
+            ->setParameter(':postId',$postId)
+            ->andWhere('u.sectionId IN (:filter)')
+            ->setParameter(':filter',array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15))
+            ->orderBy('u.postDate','DESC')
+            ->setFirstResult(0)
+            ->setMaxResults(1);
+
+        $result = $qb->getQuery()->getOneOrNullResult();
+
+        return $result;
+    }
+
+    private function getNextPost($postId,$em)
+    {
+        $qb = $em->createQueryBuilder('u')
+            ->where('u.id > :postId')
+            ->setParameter(':postId',$postId)
+            ->andWhere('u.sectionId IN (:filter)')
+            ->setParameter(':filter',array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15))
+            ->orderBy('u.postDate','ASC')
+            ->setFirstResult(0)
+            ->setMaxResults(1);
+
+        $result = $qb->getQuery()->getOneOrNullResult();
+
+        return $result;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 //use Symfony\Component\HttpFoundation\Request;
 use App\Entity\Posts;
@@ -14,12 +15,18 @@ use Doctrine\Persistence\ManagerRegistry;
 class BrewingController extends AbstractController
 {
     private $doctrine;
-    
+
+    /**
+     * @param ManagerRegistry $doctrine
+     */
     public function __construct(ManagerRegistry $doctrine)
     {
         $this->doctrine = $doctrine;
     }
 
+    /**
+     * @return Response
+     */
     #[Route(path: '/brewing', name: 'brewing')]
     public function index()
     {
@@ -122,6 +129,9 @@ class BrewingController extends AbstractController
 
     }
 
+    /**
+     * @return array
+     */
     private function getSections()
     {
         //get the section names
@@ -135,7 +145,12 @@ class BrewingController extends AbstractController
         return $section_array;
     }
 
-    private function getPreviousPost($postId,$em)
+    /**
+     * @param $postId
+     * @param $em
+     * @return mixed
+     */
+    private function getPreviousPost($postId, $em)
     {
         $qb = $em->createQueryBuilder('u')
             ->where('u.id < :postId')
@@ -151,7 +166,12 @@ class BrewingController extends AbstractController
         return $result;
     }
 
-    private function getNextPost($postId,$em)
+    /**
+     * @param $postId
+     * @param $em
+     * @return mixed
+     */
+    private function getNextPost($postId, $em)
     {
         $qb = $em->createQueryBuilder('u')
 //            ->select('u.id')

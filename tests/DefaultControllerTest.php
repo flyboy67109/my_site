@@ -11,14 +11,18 @@ class DefaultControllerTest extends WebTestCase
         $client = static::createClient();
         $client->request('GET', '/');
 
-        $crawler = $client->submitForm('form_submit',[
+        $client->submitForm('form_submit',[
             'form[name]'    =>  "test name",
             'form[email]'   =>  "test@test.com",
             'form[message]' =>  "test message"
         ]);
 
-        var_dump($client->getResponse()->setContent());exit;
-//        $this->assertResponseIsSuccessful();
-//        $this->assertSelectorTextContains('h1', 'Hello World');
+        $client->getRequest()->request->set(
+            'g-recaptcha-response',
+            'test_recaptcha_token'
+        );
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('h1', 'My Gallery');
     }
 }

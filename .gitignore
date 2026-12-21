@@ -2,6 +2,7 @@
 /.env.local
 /.env.local.php
 /.env.*.local
+/.env.test
 /public/bundles/
 /var/
 /vendor/
@@ -42,3 +43,8 @@ yarn-error.log
 *.sql
 /composer.phar
 .env.local
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
