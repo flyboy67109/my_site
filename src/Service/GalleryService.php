@@ -13,11 +13,12 @@ use App\Entity\Posts;
 use App\Entity\Sections;
 use App\Entity\Images;
 use Doctrine\ORM\EntityManagerInterface;
+use SortDirection;
 
 
 class GalleryService
 {
-    private $em;
+    private EntityManagerInterface $em;
 
     public function __construct(EntityManagerInterface $em)
     {
@@ -27,7 +28,7 @@ class GalleryService
     /**
      * @return array|mixed
      */
-    public function carouselAction()
+    public function carouselAction(): mixed
     {
         $em = $this->em;
 
@@ -78,9 +79,9 @@ class GalleryService
 
     /**
      * @param null $filter
-     * @return Response
+     * @return array|string[]
      */
-    public function lastpostAction($filter=null)
+    public function lastpostAction($filter=null): array
     {
         $em = $this->em;
 
@@ -104,7 +105,7 @@ class GalleryService
         //query for last post
         if (empty($filters)){
             $query = $repository->createQueryBuilder('p')
-                ->orderBy('p.postDate','DESC')
+                ->orderBy('p.postDate', SortDirection::Descending)
                 ->setFirstResult(0)
                 ->setMaxResults(1)
                 ->getQuery();
@@ -112,7 +113,7 @@ class GalleryService
             $query = $repository->createQueryBuilder('p')
                 ->where('p.sectionId IN (:filter)')
                 ->setParameter(':filter',$filters)
-                ->orderBy('p.postDate','DESC')
+                ->orderBy('p.postDate', SortDirection::Descending)
                 ->setFirstResult(0)
                 ->setMaxResults(1)
                 ->getQuery();
@@ -124,15 +125,15 @@ class GalleryService
             $sections = $this->getSections();
 
             //get the first 55 words less html tags
-            $post = strip_tags($post_set->getLog());
-            $post = explode(" ", $post);
+            $postText = strip_tags($post_set->getLog());
+            $postWords = preg_split('/\s+/', trim($postText));
 
-            if (count($post) > 50) {
-                $post = array_slice($post, 0, 50);
-                $post[] = "...";
+            if (count($postWords) > 50) {
+                $postWords = array_slice($postWords, 0, 50);
+                $postWords[] = "...";
             }
 
-            $post = implode(" ", $post);
+            $post = implode(" ", $postWords);
 
             if ($post_set->getSectionId() < 16) {
                 $page = "airplane/post";
@@ -252,7 +253,7 @@ class GalleryService
     /**
      * @return array
      */
-    private function getSections()
+    private function getSections(): array
     {
         $em = $this->em;
         //get the section names
@@ -269,9 +270,9 @@ class GalleryService
     /**
      * @param $string
      * @param string $separator
-     * @return mixed|string
+     * @return string|array|null
      */
-    private function format_uri( $string, $separator = '-' )
+    private function format_uri($string, string $separator = '-' ): string|array|null
     {
         $accents_regex = '~&([a-z]{1,2})(?:acute|cedil|circ|grave|lig|orn|ring|slash|th|tilde|uml);~i';
         $special_cases = array( '&' => 'and', "'" => '');

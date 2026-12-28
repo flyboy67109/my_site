@@ -55,7 +55,7 @@ class GalleryController extends AbstractController
 
             $query = $repository->createQueryBuilder('p')
                 ->where('p.sectionsId IN (:filter)')
-                ->orderBy('p.postDate','DESC')
+                ->orderBy('p.postDate',\SortDirection::Descending)
                 ->setFirstResult(($page * 6) - 6)
                 ->setMaxResults(6)
                 ->setParameter('filter',$filters)
@@ -66,7 +66,7 @@ class GalleryController extends AbstractController
             $count = count($repository->findAll());
 
             $query = $repository->createQueryBuilder('p')
-                ->orderBy('p.postDate','DESC')
+                ->orderBy('p.postDate',\SortDirection::Descending)
                 ->setFirstResult(($page * 6) - 6)
                 ->setMaxResults(6)
                 ->getQuery();
@@ -121,7 +121,7 @@ class GalleryController extends AbstractController
         $repository = $this->doctrine->getRepository(Posts::class);
 
         $query = $repository->createQueryBuilder('p')
-            ->orderBy('p.postDate','DESC')
+            ->orderBy('p.postDate',\SortDirection::Descending)
             ->setMaxResults(2)
             ->getQuery();
         //todo come up with a solution if the database retuns no results by accident
@@ -207,7 +207,7 @@ class GalleryController extends AbstractController
         $qb = $em->createQueryBuilder('u')
             ->where('u.sectionId IN (:filter)')
             ->setParameter(':filter',$filter_array)
-            ->orderBy('u.postDate','DESC')
+            ->orderBy('u.postDate',\SortDirection::Descending)
             ->setFirstResult($first)
             ->setMaxResults(5);
 

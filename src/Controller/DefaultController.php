@@ -29,9 +29,7 @@ use Psr\Log\LoggerInterface;
 
 class DefaultController extends AbstractController
 {
-    private $doctrine;
-
-    private $logger;
+    private ManagerRegistry $doctrine;
 
     /**
      * @param ManagerRegistry $doctrine
@@ -146,21 +144,14 @@ class DefaultController extends AbstractController
 
     /**
      * @param Request $request
-     * @param $postId
-     * @return RedirectResponse|Response
+     * @param FormFactoryInterface $formFactory
+     * @param null $postId
+     * @return Response
      * @throws NonUniqueResultException
      */
     #[Route(path: '/admin/{postId}', name: 'admin')]
-    public function adminAction(Request $request, FormFactoryInterface $formFactory, $postId = null)
+    public function adminAction(Request $request, FormFactoryInterface $formFactory, $postId = null): Response
     {
-        // restrict access to logged in user only
-        $session = $request->getSession();
-        $cookie = $request->cookies;
-
-        if ($session->getId() != $cookie->get('login')){
-            return $this->redirectToRoute('login');
-        }
-
         $image = new Images();
         $update = new Images();
         if (is_null($postId) || !is_numeric($postId)) {
@@ -569,7 +560,7 @@ class DefaultController extends AbstractController
             ->setParameter(':postId',$postId)
             ->andWhere('u.sectionId IN (:filter)')
             ->setParameter(':filter',array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15))
-            ->orderBy('u.postDate','DESC')
+            ->orderBy('u.postDate',\SortDirection::Descending)
             ->setFirstResult(0)
             ->setMaxResults(1);
 

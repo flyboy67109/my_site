@@ -1,27 +1,43 @@
+
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hasher
     password_hashers:
         App\Entity\User:
-            # This value auto-selects the best possible hashing algorithm
             algorithm: auto
+
     providers:
-        in_memory: { memory: null }
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
+
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
         main:
             lazy: true
-            provider: in_memory
+            provider: app_user_provider
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#firewalls-authentication
+            form_login:
+                login_path: login
+                check_path: login
+                username_parameter: _username
+                password_parameter: _password
+                enable_csrf: true
+                csrf_token_id: authenticate
+                default_target_path: /admin
+                always_use_default_target_path: true
 
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
 
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+            logout:
+                path: app_logout
+                target: homepage
+
     access_control:
-    # - { path: ^/admin, roles: ROLE_ADMIN }
-    # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/addUser$, roles: ROLE_ADMIN }

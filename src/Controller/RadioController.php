@@ -128,7 +128,7 @@ class RadioController extends AbstractController
             ->setParameter(':postId',$postId)
             ->andWhere('u.sectionId IN (:filter)')
             ->setParameter(':filter',array(17))
-            ->orderBy('u.postDate','DESC')
+            ->orderBy('u.postDate',\SortDirection::Descending)
             ->setFirstResult(0)
             ->setMaxResults(1);
 

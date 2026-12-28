@@ -2,63 +2,113 @@
 
 namespace App\Entity;
 
+use App\Repository\UserRepository;
+use Deprecated;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
-#[ORM\Entity(repositoryClass: \App\Repository\UserRepository::class)]
-class User
+#[ORM\Entity(repositoryClass: UserRepository::class)]
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: 'integer')]
-    private $id;
+    private ?int $id;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $username;
+    private ?string $username;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $password;
+    private ?string $password;
 
     #[ORM\Column(type: 'string', length: 255)]
-    private $login;
+    private ?string $login;
 
+    /**
+     * @return int|null
+     */
     public function getId(): ?int
     {
         return $this->id;
     }
 
+    /**
+     * @return string|null
+     */
     public function getUsername(): ?string
     {
         return $this->username;
     }
 
-    public function setUsername(string $username): self
+    /**
+     * @return string
+     */
+    public function getUserIdentifier(): string
     {
-        $this->username = $username;
-
-        return $this;
+        return $this->username;
     }
 
+    /**
+     * @return string[]
+     */
+    public function getRoles(): array
+    {
+        return ['ROLE_ADMIN'];
+    }
+
+    /**
+     * @return void
+     */
+    #[Deprecated]
+    public function eraseCredentials(): void
+    {
+        // No temporary sensitive data is stored on this entity.
+    }
+
+    /**
+     * @return string|null
+     */
     public function getPassword(): ?string
     {
         return $this->password;
     }
 
-    public function setPassword(string $password): self
+    /**
+     * @param string $username
+     * @return $this
+     */
+    public function setUsername(string $username): self
     {
-        $this->password = $password;
-
+        $this->username = $username;
         return $this;
     }
 
+    /**
+     * @param string $password
+     * @return $this
+     */
+    public function setPassword(string $password): self
+    {
+        $this->password = $password;
+        return $this;
+    }
+
+    /**
+     * @return string|null
+     */
     public function getLogin(): ?string
     {
         return $this->login;
     }
 
+    /**
+     * @param string $login
+     * @return $this
+     */
     public function setLogin(string $login): self
     {
         $this->login = $login;
-
         return $this;
     }
 }
