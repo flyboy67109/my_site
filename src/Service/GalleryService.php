@@ -104,7 +104,7 @@ class GalleryService
         //query for last post
         if (empty($filters)){
             $query = $repository->createQueryBuilder('p')
-                ->orderBy('p.postDate','DESC')
+                ->orderBy('p.postDate',\SortDirection::Descending)
                 ->setFirstResult(0)
                 ->setMaxResults(1)
                 ->getQuery();
@@ -112,7 +112,7 @@ class GalleryService
             $query = $repository->createQueryBuilder('p')
                 ->where('p.sectionId IN (:filter)')
                 ->setParameter(':filter',$filters)
-                ->orderBy('p.postDate','DESC')
+                ->orderBy('p.postDate',\SortDirection::Descending)
                 ->setFirstResult(0)
                 ->setMaxResults(1)
                 ->getQuery();

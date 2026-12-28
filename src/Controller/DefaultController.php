@@ -560,7 +560,7 @@ class DefaultController extends AbstractController
             ->setParameter(':postId',$postId)
             ->andWhere('u.sectionId IN (:filter)')
             ->setParameter(':filter',array(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15))
-            ->orderBy('u.postDate','DESC')
+            ->orderBy('u.postDate',\SortDirection::Descending)
             ->setFirstResult(0)
             ->setMaxResults(1);
 
