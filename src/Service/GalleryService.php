@@ -1,7 +1,7 @@
 <?php
 /**
  * Created by PhpStorm.
- * User: lyle.crane
+ * User: Lyle Crane
  * Date: 10/21/19
  * Time: 1:23 PM
  */
@@ -126,14 +126,14 @@ class GalleryService
 
             //get the first 55 words less html tags
             $postText = strip_tags($post_set->getLog());
-            $postWords = preg_split('/\s+/', trim($postText));
+            $postWords = explode(' ', $postText);
 
             if (count($postWords) > 50) {
                 $postWords = array_slice($postWords, 0, 50);
-                $postWords[] = "...";
+                $postWords[] = '...';
             }
 
-            $post = implode(" ", $postWords);
+            $post = implode(' ', $postWords);
 
             if ($post_set->getSectionId() < 16) {
                 $page = "airplane/post";
@@ -164,67 +164,23 @@ class GalleryService
             if (is_null($image_set)){
                 $section = $post_set->getSectionId();
                 //set the correct directory of images based on the section_id
-                switch ($section){
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                    case 11:
-                    case 12:
-                    case 13:
-                    case 14:
-                    case 15:
-                        $image = "/headers/header.jpg";
-                        break;
-                    case 16:
-                        $image = "/headers/equipment.jpg";
-                        break;
-                    case 17:
-                        $image = "/headers/UnionHills.jpg";
-                        break;
-                    default:
-                        $image = "/headers/header.old.jpg";
-                }
+                $image = match ($section) {
+                    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 => "/headers/header.jpg",
+                    16 => "/headers/equipment.jpg",
+                    17 => "/headers/UnionHills.jpg",
+                    default => "/headers/header.old.jpg",
+                };
             }else{
                 $sections = $this->getSections();
                 $section = $image_set->getSectionsId();
 
                 //set the correct directory of images based on the section_id
-                switch ($section){
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                    case 10:
-                    case 11:
-                    case 12:
-                    case 13:
-                    case 14:
-                    case 15:
-                        $image = "airplane/".$image_set->getFileName();
-                        break;
-                    case 16:
-                        $image = "brewing/".$image_set->getFileName();
-                        break;
-                    case 17:
-                        $image = "radio/".$image_set->getFileName();
-                        break;
-                    default:
-                        $image = $image_set->getFileName();
-                }
+                $image = match ($section) {
+                    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 => "airplane/" . $image_set->getFileName(),
+                    16 => "brewing/" . $image_set->getFileName(),
+                    17 => "radio/" . $image_set->getFileName(),
+                    default => $image_set->getFileName(),
+                };
             }
 
             $last_post = [
